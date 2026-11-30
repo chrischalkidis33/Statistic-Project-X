@@ -4,9 +4,9 @@ import fs from "fs/promises";
 import pg from "pg";
 import {
   totalRevenue,
-  sumOrder,
   avgRevenueOrders,
   bestClient,
+  totalOrders,
 } from "../utils/dataCalculation.js";
 
 /**
@@ -170,17 +170,15 @@ async function uploadFiles(files, user, reportType) {
           isTransactionStarted = false;
         }
 
-        //αφού γίνει η φόρτωση των δεδομένων στην βάση μετά τρέζουμε τις μεθόδους για τα αποτελέσματα
-        const topClient = await bestClient(user);
-        const totalRev = await totalRevenue(user);
-
         result.push({
           originalName: file.originalname,
           saveAs: file.filename,
           size: file.size,
           rows: data.length,
-          totalRev: totalRev,
-          topClient: topClient,
+          totalRev: await totalRevenue(user),
+          topClient: await bestClient(user),
+          avgPricePerOrder: await avgRevenueOrders(user),
+          numOfOrders: await totalOrders(user),
           insertedRows: insertedRows,
           duplicateRows: duplicateRows,
           data: data, //αν θες να επιστρέψεις και τα δεδομένα

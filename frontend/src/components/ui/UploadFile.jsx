@@ -1,15 +1,37 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { UploadCloud, FileSpreadsheet, X } from "lucide-react";
-import { uploadFiles } from "../../services/dataService";
+import { useDataFetch } from "../../features/data/hook/useDataFetch";
 import "./UploadFile.css";
 
 export default function UploadFile({ isOpen, onClose }) {
+  //εισαγωγή της μεθόδου για το ανέβασμα του αρχείου και την εγγραφή των δεδομένων τστην βάση
+  const { upload, error } = useDataFetch();
+
   //στατε για την αποθήκευση του αρχείου
   const [dataFile, setDataFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [result, setResult] = useState(null);
+
+  //μέθοδος για την αποστολή του αρχείου στο backend
+  const onUpload = async (e) => {
+    if (!dataFile) {
+      setMessage("Please select a file first");
+      return;
+    }
+
+    try {
+      setResult(await upload(dataFile));
+      console.log(result);
+      setMessage("Το αρχείο ανέβηκε με επιτυχία");
+      setDataFile(null);
+    } catch (error) {
+      setMessage("Αποτυχία μεταφόρτωσης αρχείου.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   //μέθοδος που αποθηκέυουμε το αρχείο στο state
   function handleFileUpload(e) {
@@ -19,23 +41,23 @@ export default function UploadFile({ isOpen, onClose }) {
     }
   }
 
-  async function onFileUpload() {
-    if (!dataFile) {
-      setMessage("Please select a file first");
-      return;
-    }
+  // async function onFileUpload() {
+  //   if (!dataFile) {
+  //     setMessage("Please select a file first");
+  //     return;
+  //   }
 
-    try {
-      setResult(await uploadFiles(dataFile));
-      console.log(result);
-      setMessage("Το αρχείο ανέβηκε με επιτυχία");
-      setDataFile(null);
-    } catch (error) {
-      setMessage("Αποτυχία μεταφόρτωσης αρχείου.");
-    } finally {
-      setLoading(false);
-    }
-  }
+  //   try {
+  //     setResult(await uploadFiles(dataFile));
+  //     console.log(result);
+  //     setMessage("Το αρχείο ανέβηκε με επιτυχία");
+  //     setDataFile(null);
+  //   } catch (error) {
+  //     setMessage("Αποτυχία μεταφόρτωσης αρχείου.");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // }
   // Κλείσιμο με Escape + κλείδωμα του scroll της σελίδας
   useEffect(() => {
     if (!isOpen) return;
@@ -157,7 +179,7 @@ export default function UploadFile({ isOpen, onClose }) {
           <button
             className="upload__btn upload__btn--primary"
             onClick={() => {
-              onFileUpload();
+              onUpload();
               onClose();
             }}
           >
