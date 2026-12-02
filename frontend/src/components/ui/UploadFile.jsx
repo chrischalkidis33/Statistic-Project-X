@@ -6,26 +6,16 @@ import "./UploadFile.css";
 
 export default function UploadFile({ isOpen, onClose }) {
   //εισαγωγή της μεθόδου για το ανέβασμα του αρχείου και την εγγραφή των δεδομένων τστην βάση
-  const { upload, error } = useDataFetch();
-
-  //στατε για την αποθήκευση του αρχείου
-  const [dataFile, setDataFile] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState(null);
-  const [result, setResult] = useState(null);
+  const { dataFile, selectFile, clearFile, upload, loading, message, error } =
+    useDataFetch();
 
   //μέθοδος για την αποστολή του αρχείου στο backend
   const onUpload = async (e) => {
-    if (!dataFile) {
-      setMessage("Please select a file first");
-      return;
-    }
-
     try {
-      setResult(await upload(dataFile));
-      console.log(result);
-      setMessage("Το αρχείο ανέβηκε με επιτυχία");
-      setDataFile(null);
+      const success = await upload();
+      if (success) {
+        onClose();
+      }
     } catch (error) {
       setMessage("Αποτυχία μεταφόρτωσης αρχείου.");
     } finally {
@@ -36,28 +26,9 @@ export default function UploadFile({ isOpen, onClose }) {
   //μέθοδος που αποθηκέυουμε το αρχείο στο state
   function handleFileUpload(e) {
     if (e.target.files) {
-      setDataFile(e.target.files[0]);
-      setMessage("");
+      selectFile(e.target.files[0]);
     }
   }
-
-  // async function onFileUpload() {
-  //   if (!dataFile) {
-  //     setMessage("Please select a file first");
-  //     return;
-  //   }
-
-  //   try {
-  //     setResult(await uploadFiles(dataFile));
-  //     console.log(result);
-  //     setMessage("Το αρχείο ανέβηκε με επιτυχία");
-  //     setDataFile(null);
-  //   } catch (error) {
-  //     setMessage("Αποτυχία μεταφόρτωσης αρχείου.");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // }
   // Κλείσιμο με Escape + κλείδωμα του scroll της σελίδας
   useEffect(() => {
     if (!isOpen) return;
@@ -86,8 +57,8 @@ export default function UploadFile({ isOpen, onClose }) {
         <button
           className="upload__close"
           onClick={() => {
+            clearFile();
             onClose();
-            setDataFile(null);
           }}
           aria-label="Κλείσιμο"
         >
@@ -139,51 +110,29 @@ export default function UploadFile({ isOpen, onClose }) {
           </label>
         </div>
 
-        {/* <ul className="upload__files">
-          <li className="upload__file">
-            <span className="upload__file-icon">
-              <FileSpreadsheet size={20} />
-            </span>
-
-            <div className="upload__file-info">
-              <p className="upload__file-name">sales_2026.xlsx</p>
-              <p className="upload__file-meta">248 KB · 64%</p>
-              <div className="upload__progress">
-                <div
-                  className="upload__progress-bar"
-                  style={{ width: "64%" }}
-                />
-              </div>
-            </div>
-
-            <button
-              className="upload__remove"
-              aria-label="Αφαίρεση αρχείου"
-              onClick={() => setDataFile(null)}
-            >
-              <X size={16} />
-            </button>
-          </li>
-        </ul> */}
+        {/* Εμφάνιση μυνήματος / error */}
+        {(message || error) && (
+          <p className={error ? "upload_error" : "upload_success"}>
+            {message || error?.message}
+          </p>
+        )}
 
         <footer className="upload__actions">
           <button
             className="upload__btn upload__btn--ghost"
             onClick={() => {
+              clearFile();
               onClose();
-              setDataFile(null);
             }}
           >
             Ακύρωση
           </button>
           <button
             className="upload__btn upload__btn--primary"
-            onClick={() => {
-              onUpload();
-              onClose();
-            }}
+            onClick={onUpload}
+            disabled={!dataFile || loading}
           >
-            Upload
+            {loading ? "Ανέβασμα..." : "Upload"}
           </button>
         </footer>
       </section>
