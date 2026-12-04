@@ -33,32 +33,30 @@ export function DataProvider({ children }) {
     setResult(null);
   });
 
-  const upload = useCallback(
-    async (dataFile) => {
-      if (!dataFile) {
-        setMessage("Παρακαλώ πρώτα επιλέξτε αρχείο.");
-        return false;
-      }
-      setLoading(true);
-      setError(null);
-      setMessage(null);
-      try {
-        const u = await dataService.uploadFiles(dataFile);
-        setResult(u);
-        setMessage("Το αρχείο ανέβηκε με επιτυχία");
-        setDataFile(null); // καθαρίζουμε μετά το επιτυχές upload
-        return true;
-      } catch (error) {
-        setError(err);
-        setMessage("Αποτυχία μεταφόρτωσης αρχείου.");
-        setResult(null);
-        return false;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [dataFile],
-  );
+  const upload = useCallback(async (df) => {
+    if (!df) {
+      setMessage("Παρακαλώ πρώτα επιλέξτε αρχείο.");
+      return false;
+    }
+    setLoading(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const u = await dataService.uploadFiles(df);
+      //console.log("upload response:", u, Array.isArray(u));
+      setResult(u.files);
+      setMessage("Το αρχείο ανέβηκε με επιτυχία");
+      setDataFile(null); // καθαρίζουμε μετά το επιτυχές upload
+      return true;
+    } catch (error) {
+      setError(error);
+      setMessage("Αποτυχία μεταφόρτωσης αρχείου.");
+      setResult(null);
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // Ίδιο object αν δεν άλλαξε τίποτα → λιγότερα περιττά re-renders
   const value = useMemo(

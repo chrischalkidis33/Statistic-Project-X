@@ -12,14 +12,12 @@ export default function UploadFile({ isOpen, onClose }) {
   //μέθοδος για την αποστολή του αρχείου στο backend
   const onUpload = async (e) => {
     try {
-      const success = await upload();
+      const success = await upload(dataFile);
       if (success) {
         onClose();
       }
     } catch (error) {
-      setMessage("Αποτυχία μεταφόρτωσης αρχείου.");
-    } finally {
-      setLoading(false);
+      console.log("Αποτυχία μεταφόρτωσης αρχείου.");
     }
   };
 
@@ -129,7 +127,9 @@ export default function UploadFile({ isOpen, onClose }) {
           </button>
           <button
             className="upload__btn upload__btn--primary"
-            onClick={onUpload}
+            onClick={() => {
+              onUpload();
+            }}
             disabled={!dataFile || loading}
           >
             {loading ? "Ανέβασμα..." : "Upload"}
