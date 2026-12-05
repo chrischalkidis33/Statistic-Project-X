@@ -43,7 +43,7 @@ export function DataProvider({ children }) {
     setMessage(null);
     try {
       const u = await dataService.uploadFiles(df);
-      //console.log("upload response:", u, Array.isArray(u));
+      console.log("upload response:", u, Array.isArray(u));
       setResult(u.files);
       setMessage("Το αρχείο ανέβηκε με επιτυχία");
       setDataFile(null); // καθαρίζουμε μετά το επιτυχές upload

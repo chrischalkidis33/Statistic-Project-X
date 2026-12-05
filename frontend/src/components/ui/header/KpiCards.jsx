@@ -17,6 +17,15 @@ export default function KpiCards() {
           label: "Avg. order value",
           value: `€${result[0].avgPricePerOrder.toFixed(1)}`,
         },
+        {
+          label: result[0].topClient[0].customer_name,
+          value: `€${Number(
+            result[0].topClient[0].total_revenue,
+          ).toLocaleString("el-GR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}`,
+        },
       ]
     : []; // άδειος πίνακας αν δεν έχει γίνει ακόμα upload
   //console.log("result in KpiCards:", result);

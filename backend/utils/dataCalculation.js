@@ -54,7 +54,7 @@ async function bestClient(user) {
         row_data ->> 'Κωδικός',
         row_data ->> 'Επωνυμία'
       ORDER BY total_revenue DESC
-      LIMIT 10
+      LIMIT 1
       `,
       [user.userId],
     );
