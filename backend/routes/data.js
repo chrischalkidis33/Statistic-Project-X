@@ -4,7 +4,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { auth } from "../middleware/authMiddleware.js";
-import { uploadFiles } from "../services/DataService.js";
+import { uploadFiles, getData } from "../services/DataService.js";
 
 //Δημιουργία του φακέλου Uploads εάν αυτός δεν υπάρχει
 const uploadDir = path.join(process.cwd(), "uploads");
@@ -72,7 +72,7 @@ dataRouter.post(
 
       return res.status(200).json({
         message: "Τα αρχεία ανέβηκαν με επιτυχία",
-        files: result,
+        files: result, //αυτό το όνομα φαίνεται στο αποτέλεσμα στην κονσόλα
       });
     } catch (err) {
       console.log(err);
@@ -82,5 +82,23 @@ dataRouter.post(
     }
   },
 );
+
+dataRouter.get("/api/results", auth, async (req, res) => {
+  try {
+    const result = await getData(req.user);
+    if (result) {
+      console.log("Τα δεδομένα έχουν υπολογιστεί με επιτυχία");
+    }
+    return res.status(200).json({
+      message: "Τα αποτελέσματα έχουν υπολογιστεί με επιτυχία",
+      kpis: result,
+    });
+  } catch (error) {
+    console.log(error);
+    return res
+      .status(500)
+      .json({ message: "Σφάλμα κατά την εξαγωγή αποτελεσμάτων" });
+  }
+});
 
 export { dataRouter };

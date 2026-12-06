@@ -14,6 +14,13 @@ async function sendUploadRequest(file, token) {
   });
 }
 
+async function getKPIData(token) {
+  return await fetch(`${API_URL}/results`, {
+    method: "GET",
+    headers: `Bearer ${token}`,
+  });
+}
+
 export async function uploadFiles(file) {
   try {
     let token = await getAccessToken();
@@ -42,6 +49,7 @@ export async function uploadFiles(file) {
       } catch (err) {
         //αν αποτύχει το refresh, ξανά στέλνεις τον χρήστη για Login
         throw new Error("Η συνεδρία έληξε. Παρακαλώ συνδεθείτε ξανά.");
+        //εδώ πρέπει να κάνει ανακατεύθυνση στο login page
       }
     }
 
@@ -58,6 +66,49 @@ export async function uploadFiles(file) {
     return await response.text();
   } catch (error) {
     console.error("Error uploading file", error);
+    throw error; //προωθε'ι το σφάλμα στο component για να το διαχειριστεί στο UI
+  }
+}
+
+export async function getStatisticData() {
+  try {
+    let token = await getAccessToken(); //παίρνουμε το token που είναι ενεργό
+    if (!token) {
+      throw new Error("Δεν βρέθηκε νέο Token. Παρακαλώ συνδεθείτε");
+    }
+
+    let response = await getKPIData(token);
+    if (response.status === 401) {
+      try {
+        const newToken = await refresh();
+        token =
+          typeof newToken === "string" ? newToken : await getAccessToken();
+        //έλεγχος ξανά εάν το token είναι έγκυρο
+        if (!token) {
+          throw new Error("Αποτυχία ανάκτησης νέου token.");
+        }
+
+        //κάλεσμα ξανά της μεθόδου για request στο backend
+        response = await getKPIData(token);
+      } catch (error) {
+        throw new Error("Οι συνεδρία έχει λήξη. Παρακαλώ συνδεθείτε ξανά");
+        //εδώ πρέπει να κάνει ανακατεύθυνση στο login page
+      }
+
+      //έλεγχος εάν το response είναι οκ
+      if (!response.ok) {
+        throw new Error(`Η ανάκτηση των δεδομένων απέτυχε: ${response.status}`);
+      }
+      //Ασφαλής ανάγνωση της απάντησης
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        return await response.json();
+      }
+      //επιστροφή απάντησης στο front end
+      return await response.text();
+    }
+  } catch (error) {
+    console.error("Error: Unable to get data from database", error);
     throw error; //προωθε'ι το σφάλμα στο component για να το διαχειριστεί στο UI
   }
 }

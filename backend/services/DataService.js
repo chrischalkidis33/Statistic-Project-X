@@ -175,10 +175,10 @@ async function uploadFiles(files, user, reportType) {
           saveAs: file.filename,
           size: file.size,
           rows: data.length,
-          totalRev: await totalRevenue(user),
-          topClient: await bestClient(user),
-          avgPricePerOrder: await avgRevenueOrders(user),
-          numOfOrders: await totalOrders(user),
+          // totalRev: await totalRevenue(user),
+          // topClient: await bestClient(user),
+          // avgPricePerOrder: await avgRevenueOrders(user),
+          // numOfOrders: await totalOrders(user),
           insertedRows: insertedRows,
           duplicateRows: duplicateRows,
           data: data, //αν θες να επιστρέψεις και τα δεδομένα
@@ -213,4 +213,31 @@ async function uploadFiles(files, user, reportType) {
   return result;
 }
 
-export { uploadFiles };
+async function getData(user) {
+  const result = {
+    totalRev: 0,
+    topClient: null,
+    avgPricePerOrder: 0,
+    numOfOrders: 0,
+  };
+  try {
+    const [revenue, clients, avgRevenue, orders] = await Promise.all([
+      totalRevenue(user),
+      bestClient(user),
+      avgRevenueOrders(user),
+      totalOrders(user),
+    ]);
+    result.totalRev = revenue;
+    result.topClient = clients;
+    result.avgPricePerOrder = avgRevenue;
+    result.numOfOrders = orders;
+
+    //επιστροφή αποτελέσματος
+    return result;
+  } catch (error) {
+    //προωθούμε το σφάλμα πίσω στον controller data.js
+    throw error;
+  }
+}
+
+export { uploadFiles, getData };
