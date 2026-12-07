@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { UploadCloud, FileSpreadsheet, X } from "lucide-react";
+import { UploadCloud, X } from "lucide-react";
 import { useDataFetch } from "../../features/data/hook/useDataFetch";
 import "./UploadFile.css";
 

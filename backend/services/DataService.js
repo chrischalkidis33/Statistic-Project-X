@@ -175,10 +175,6 @@ async function uploadFiles(files, user, reportType) {
           saveAs: file.filename,
           size: file.size,
           rows: data.length,
-          // totalRev: await totalRevenue(user),
-          // topClient: await bestClient(user),
-          // avgPricePerOrder: await avgRevenueOrders(user),
-          // numOfOrders: await totalOrders(user),
           insertedRows: insertedRows,
           duplicateRows: duplicateRows,
           data: data, //αν θες να επιστρέψεις και τα δεδομένα

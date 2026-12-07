@@ -23,7 +23,7 @@ export function DataProvider({ children }) {
     setMessage(null);
     setError(null);
     setResult(null);
-  });
+  }, []);
 
   //καθαρισμός αυτών των φίλτρων
   const clearFile = useCallback(() => {
@@ -31,7 +31,7 @@ export function DataProvider({ children }) {
     setMessage(null);
     setError(null);
     setResult(null);
-  });
+  }, []);
 
   const upload = useCallback(async (df) => {
     if (!df) {
@@ -42,17 +42,36 @@ export function DataProvider({ children }) {
     setError(null);
     setMessage(null);
     try {
-      const u = await dataService.uploadFiles(df);
-      console.log("upload response:", u, Array.isArray(u));
-      setResult(u.files);
+      await dataService.uploadFiles(df);
       setMessage("Το αρχείο ανέβηκε με επιτυχία");
       setDataFile(null); // καθαρίζουμε μετά το επιτυχές upload
       return true;
     } catch (error) {
       setError(error);
       setMessage("Αποτυχία μεταφόρτωσης αρχείου.");
-      setResult(null);
       return false;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const getData = useCallback(async () => {
+    setResult(null);
+    setMessage(null);
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await dataService.getStatisticData();
+      if (!res) {
+        throw new Error("Αποτυχία φόρτωσης KPIs");
+      }
+      setResult(res);
+      setMessage("Επιτυχία ανάκτησης δεδομένων.");
+      console.log("upload response ", res, Array.isArray(res));
+    } catch (error) {
+      setError(error);
+      setMessage("Αποτυχία ανάκτησης δεδομένων.");
+      setResult(null);
     } finally {
       setLoading(false);
     }
@@ -69,8 +88,19 @@ export function DataProvider({ children }) {
       error,
       loading,
       message,
+      getData,
     }),
-    [dataFile, selectFile, clearFile, upload, result, error, loading, message],
+    [
+      dataFile,
+      selectFile,
+      clearFile,
+      upload,
+      result,
+      error,
+      loading,
+      message,
+      getData,
+    ],
   );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

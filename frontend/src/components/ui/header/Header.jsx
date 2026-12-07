@@ -46,7 +46,9 @@ export default function Header() {
             </button>
           ))}
         </div>
-
+        <div className="header_button">
+          <button className="data_button">Result</button>
+        </div>
         <div className="header__file">
           <FileSpreadsheet size={15} />
           <span>sales_2026.xlsx</span>
