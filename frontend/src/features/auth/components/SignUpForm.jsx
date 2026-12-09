@@ -8,20 +8,31 @@ export default function SignUpForm({ onSwitch }) {
   //δεδομένα για την register & error από τον provider
   const { register, error } = useAuth();
   //δεδομένα για την διαχείριση του register
-  const [fullName, setFullName] = useState();
-  const [email, setEmail] = useState();
-  const [password, setPassword] = useState();
-  const [companyName, setCompanyName] = useState();
-  const [location, setLocation] = useState();
+  const [first_name, setFirstName] = useState("");
+  const [last_name, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPass, setConfirmPass] = useState("");
+  const [company_name, setCompanyName] = useState("");
+  const [location, setLocation] = useState("");
+  const passwordMatch = password === confirmPass;
+  const showPasswordError = !passwordMatch && confirmPass.length > 0;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    //έλεγχος εάν το password ταιριάζουν
+    if (!passwordMatch) {
+      alert("Οι κωδικοί δεν ταιριάζουν");
+      return;
+    }
     // TODO: διασύνδεση με το API (δική σου υλοποίηση)
     const msg = await register({
       email,
       password,
-      fullName,
-      companyName,
+      first_name,
+      last_name,
+      company_name,
       location,
     });
     if (msg) console.log("Succesfull registration");
@@ -35,13 +46,24 @@ export default function SignUpForm({ onSwitch }) {
       </header>
 
       <FormField
-        id="signup-name"
-        label="Full name"
-        name="fullName"
+        id="signup-firstname"
+        label="First name"
+        name="first_name"
         placeholder="Your name"
         autoComplete="name"
-        value={fullName}
-        onChange={(e) => setFullName(e.target.value)}
+        value={first_name}
+        onChange={(e) => setFirstName(e.target.value)}
+        required
+      />
+
+      <FormField
+        id="signup-lastname"
+        label="Last name"
+        name="last_name"
+        placeholder="Your name"
+        autoComplete="name"
+        value={last_name}
+        onChange={(e) => setLastName(e.target.value)}
         required
       />
 
@@ -78,23 +100,25 @@ export default function SignUpForm({ onSwitch }) {
           placeholder="••••••••"
           autoComplete="new-password"
           minLength={8}
+          value={confirmPass}
+          onChange={(e) => setConfirmPass(e.target.value)}
           required
         />
       </div>
 
       <FormField
-        id="signup-name"
+        id="signup-company"
         label="Company name"
-        name="companyName"
+        name="company_name"
         placeholder="Your company name"
         autoComplete="company"
-        value={companyName}
+        value={company_name}
         onChange={(e) => setCompanyName(e.target.value)}
         required
       />
 
       <FormField
-        id="signup-name"
+        id="signup-location"
         label="Location"
         name="location"
         placeholder="Your location"
@@ -118,7 +142,13 @@ export default function SignUpForm({ onSwitch }) {
         </span>
       </label>
 
-      <button type="submit" className="btn">
+      {/* Εμφάνιση μυνήματος για λάθος κωδικούς */}
+      {showPasswordError && <p>Οι κωδικοί δεν ταιριάζουν!</p>}
+      <button
+        type="submit"
+        className="btn"
+        disabled={!password || !confirmPass || !passwordMatch}
+      >
         Create account
       </button>
 

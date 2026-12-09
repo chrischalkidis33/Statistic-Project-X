@@ -45,7 +45,8 @@ export async function login(email, password) {
 export async function register({
   email,
   password,
-  fullName,
+  first_name,
+  last_name,
   company_name,
   location,
 }) {

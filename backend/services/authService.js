@@ -187,7 +187,7 @@ async function refreshUser(refreshToken) {
     //έλεγχος εάν το token έχει ξανα χρησιμοποιηθεί - Reuse detection
     const GRACE_MS = 10 * 1000; //Παράθυρο ανοχής: 10 δευτερόλεπτα
 
-    //1. Ήδη ακυρωμένη οικογλενεια: πάντα 401 , δεν χρειάζεται νέο Update
+    //1. Ήδη ακυρωμένη οικογένεια: πάντα 401 , δεν χρειάζεται νέο Update
     if (stored.revoked) {
       throw createError(401, "Refresh token revoked");
     }
@@ -267,7 +267,7 @@ async function refreshUser(refreshToken) {
     if (inTransaction) await client.query("ROLLBACK");
     throw err;
   } finally {
-    await client.release();
+    client.release(); //απομάκρυνση του αχρείαστου await
   }
 }
 export { getDBResponse, registerUser, refreshUser };
