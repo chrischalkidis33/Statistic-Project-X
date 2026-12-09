@@ -112,8 +112,8 @@ _Προσαρμόστε τις στήλες στις πραγματικές πο
 
 - [x] Σελίδα Sign in / Sign up
 - [x] Layout dashboard
-- [ ] Σύνδεση frontend με το API
-- [ ] Upload και ανάγνωση αρχείων Excel
+- [x] Σύνδεση frontend με το API
+- [x] Upload και ανάγνωση αρχείων Excel
 - [ ] Δυναμική επιλογή στατιστικών και γραφήματα
 - [ ] Deployment σε VPS
 - [ ] CI/CD με GitHub Actions
