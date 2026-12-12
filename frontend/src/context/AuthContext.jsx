@@ -24,10 +24,15 @@ export function AuthProvider({ children }) {
       .then((u) => {
         if (!cancelled) {
           setUser(u);
-          setIsAuth(true);
+          setIsAuth(!!u); //ο τελεστής μετατρέπει την τιμή σε boolean
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!cancelled) {
+          setUser(null);
+          setIsAuth(false);
+        }
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });

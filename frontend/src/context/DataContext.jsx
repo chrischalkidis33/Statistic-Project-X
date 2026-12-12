@@ -67,7 +67,7 @@ export function DataProvider({ children }) {
       }
       setResult(res);
       setMessage("Επιτυχία ανάκτησης δεδομένων.");
-      console.log("upload response ", res, Array.isArray(res));
+      // console.log("upload response ", res, Array.isArray(res));
     } catch (error) {
       setError(error);
       setMessage("Αποτυχία ανάκτησης δεδομένων.");

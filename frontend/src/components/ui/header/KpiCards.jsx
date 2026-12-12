@@ -3,6 +3,7 @@ import "./styles/KpiCards.css";
 
 export default function KpiCards() {
   const { result } = useDataFetch();
+  console.log(result);
   const kpis = result?.[0]
     ? [
         {

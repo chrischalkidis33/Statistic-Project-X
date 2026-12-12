@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Calendar, ChevronDown, FileSpreadsheet } from "lucide-react";
-import { useDataFetch } from "../../features/data/hook/useDataFetch";
+import { useDataFetch } from "../../../features/data/hook/useDataFetch";
 import "./styles/Header.css";
 
 const TABS = ["Monthly", "Quarterly", "Yearly"];
 
 export default function Header() {
-  const {getData} = useDataFetch();
+  const { getData } = useDataFetch();
   const [tab, setTab] = useState("Monthly");
   const [region, setRegion] = useState("all");
 
@@ -57,7 +57,9 @@ export default function Header() {
           ))}
         </div>
         <div className="header_button">
-          <button className="data_button" onClick={() => getKpiData()}>Result</button>
+          <button className="header__tab" onClick={() => getKpiData()}>
+            Result
+          </button>
         </div>
         <div className="header__file">
           <FileSpreadsheet size={15} />
