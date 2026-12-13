@@ -65,7 +65,7 @@ export function DataProvider({ children }) {
       if (!res) {
         throw new Error("Αποτυχία φόρτωσης KPIs");
       }
-      setResult(res);
+      setResult(res.kpis);
       setMessage("Επιτυχία ανάκτησης δεδομένων.");
       // console.log("upload response ", res, Array.isArray(res));
     } catch (error) {
