@@ -27,7 +27,7 @@ const storage = multer.diskStorage({
 
 //Έλεγχος εάν ο χρήστης έχει ανεβάσει μόνο αρχείο xlsx η xls κλπ
 const fileFilter = (req, file, cb) => {
-  const allowed = /\.(xlsx|xlsm)$/i;
+  const allowed = /\.(xlsx|csv)$/i;
   if (allowed.test(file.originalname)) {
     cb(null, true);
   } else {

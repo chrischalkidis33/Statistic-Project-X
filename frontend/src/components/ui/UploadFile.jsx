@@ -85,7 +85,7 @@ export default function UploadFile({ isOpen, onClose }) {
             id="upload-input"
             className="upload__input"
             type="file"
-            accept=".xlsx,.xls,.csv"
+            accept=".xlsx,.csv"
             onChange={handleFileUpload}
           />
           <label htmlFor="upload-input" className="upload__dropzone">
