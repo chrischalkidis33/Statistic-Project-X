@@ -5,12 +5,14 @@ export default function KpiCards() {
   const { result, loading, error } = useDataFetch();
   // console.log("=== KpiCards render ===");
   // console.log("loading:", loading);
-  // console.log("result:", result);
+  console.log("result:", result);
   // console.log("totalRev:", result?.totalRev);
   // console.log("numOfOrders:", result?.numOfOrders);
   // console.log("avgPricePerOrder:", result?.avgPricePerOrder);
   // console.log("topClient:", result?.topClient);
   //αν φορτώνει ακόμα τα δεδομένα
+
+  //Εάν η σελίδα φορτώνει ακόμα τότε βγάζει αντίστοιχο μύνημα
   if (loading) {
     return (
       <section className="kpis">

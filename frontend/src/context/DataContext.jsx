@@ -6,12 +6,14 @@ import {
   useMemo,
 } from "react";
 import * as dataService from "../services/dataService";
+import { useAuth } from "../features/auth/hook/useAuth";
 
 export const DataContext = createContext(null);
 
 export function DataProvider({ children }) {
+  const { loading, isAuth } = useAuth();
   const [dataFile, setDataFile] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -22,7 +24,6 @@ export function DataProvider({ children }) {
     setDataFile(file);
     setMessage(null);
     setError(null);
-    setResult(null);
   }, []);
 
   //καθαρισμός αυτών των φίλτρων
@@ -30,7 +31,6 @@ export function DataProvider({ children }) {
     setDataFile(null);
     setMessage(null);
     setError(null);
-    setResult(null);
   }, []);
 
   const upload = useCallback(async (df) => {
@@ -57,10 +57,11 @@ export function DataProvider({ children }) {
 
   const getData = useCallback(async () => {
     setResult(null);
+    setLoading(false);
     setMessage(null);
     setError(null);
-    setLoading(true);
     try {
+      setLoading(true);
       const res = await dataService.getStatisticData();
       if (!res) {
         throw new Error("Αποτυχία φόρτωσης KPIs");
@@ -77,6 +78,15 @@ export function DataProvider({ children }) {
     }
   }, []);
 
+  //μέθοδος για το γέμισμα δεδομένων κατά το Mount του Context
+  useEffect(() => {
+    (async () => {
+      if (!loading && isAuth) {
+        await getData();
+      }
+    })();
+  }, [loading, isAuth, getData]); // περνάω την αναφορά της συνάρτησης στα dependancies
+
   // Ίδιο object αν δεν άλλαξε τίποτα → λιγότερα περιττά re-renders
   const value = useMemo(
     () => ({
@@ -86,7 +96,7 @@ export function DataProvider({ children }) {
       upload,
       result,
       error,
-      loading,
+      isLoading,
       message,
       getData,
     }),
@@ -97,7 +107,7 @@ export function DataProvider({ children }) {
       upload,
       result,
       error,
-      loading,
+      isLoading,
       message,
       getData,
     ],
