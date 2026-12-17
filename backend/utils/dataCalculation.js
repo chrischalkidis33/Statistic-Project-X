@@ -9,10 +9,22 @@ async function totalRevenue(user) {
   try {
     const result = await pool.query(
       `
-      SELECT COALESCE(SUM(COALESCE(
-            NULLIF(TRIM(row_data ->> 'Αξία πώλησης'), '')::NUMERIC, 
-            0)
-    )) AS total_revenue
+      SELECT 
+        COALESCE(
+          SUM(
+            COALESCE(
+              NULLIF(
+                REPLACE(
+                  REPLACE(
+                    TRIM(row_data ->> 'Αξία Πώλησης')
+                  ,'.','')
+                ,',','.')
+              ,''
+            )::NUMERIC, 0
+          )
+        ), 0
+      )
+      AS total_revenue
       FROM dynamic_erp_records
       WHERE user_id = $1 AND 
     (
