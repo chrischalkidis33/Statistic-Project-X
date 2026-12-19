@@ -14,17 +14,14 @@ async function totalRevenue(user) {
           SUM(
             COALESCE(
               NULLIF(
-                REPLACE(
-                  REPLACE(
-                    TRIM(row_data ->> 'Αξία Πώλησης')
-                  ,'.','')
-                ,',','.')
-              ,''
-            )::NUMERIC, 0
-          )
-        ), 0
-      )
-      AS total_revenue
+                TRIM(row_data ->> 'Αξία πώλησης'),
+                ''
+              )::NUMERIC,
+              0
+            )
+          ),
+          0
+        ) AS total_revenue
       FROM dynamic_erp_records
       WHERE user_id = $1 AND 
     (

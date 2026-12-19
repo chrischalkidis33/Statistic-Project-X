@@ -27,18 +27,32 @@ const storage = multer.diskStorage({
 
 //Έλεγχος εάν ο χρήστης έχει ανεβάσει μόνο αρχείο xlsx η xls κλπ
 const fileFilter = (req, file, cb) => {
-  const allowed = /\.(xlsx|csv)$/i;
-  if (allowed.test(file.originalname)) {
-    cb(null, true);
-  } else {
-    cb(new Error("Μόνο αρχεία xlsx, xls και xlsm επιτρέπονται"), false);
+  const allowedTypes = {
+    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    csv: "text/csv",
+  };
+
+  const extensions = file.originalname.split(".").pop().toLowerCase();
+
+  const allowedMimeTypes = allowedTypes[extensions];
+
+  if (allowedMimeTypes && file.mimetype === allowedMimeTypes) {
+    return cb(null, true);
   }
+
+  //Δημιουργία custom error
+  const error = new Error("Μη αποδεχτός τύπος αρχείου");
+  error.statusCode = 400;
+  error.code = "INVALID_FILE_TYPE";
+
+  return cb(error);
 };
 
 const upload = multer({
   storage,
   fileFilter,
   limits: { fileSize: 10 * 1024 * 1024 }, //10MB όριο μεγέθους για το αρχείο
+  files: 1,
 });
 
 //ορισμός του post endpoint για τα αιτήματα αποστολής αρχείου στην βάση
@@ -50,17 +64,17 @@ const upload = multer({
 dataRouter.post(
   "/api/upload",
   auth,
-  upload.array("myFile", 5), //το όνομα εδώ να είναι ίδιο με αυτό που βάλαμε στο formData στο front end
-  async (req, res) => {
+  upload.single("myFile"), //το όνομα εδώ να είναι ίδιο με αυτό που βάλαμε στο formData στο front end
+  async (req, res, next) => {
     try {
       //έλεγχος εάν το αρχείο δεν υπάρχει ή είναι κενό
-      if (!req.files || req.files.length === 0) {
+      if (!req.file) {
         return res.status(400).json({ message: "Δεν στάλθηκε κανένα αρχείο" });
       }
 
       //καλούμε το service για την αποθήκευση των δεδομένω στην βάση και ολόκληρης της δουλειάς για τα δεδομένα
       const result = await uploadFiles(
-        req.files,
+        req.file,
         req.user,
         req.body.reportType || "general",
       );
@@ -75,10 +89,7 @@ dataRouter.post(
         files: result, //αυτό το όνομα φαίνεται στο αποτέλεσμα στην κονσόλα
       });
     } catch (err) {
-      console.log(err);
-      return res
-        .status(500)
-        .json({ message: "Σφάλμα κατά το ανέβασμα του αρχείου" });
+      next(err);
     }
   },
 );
