@@ -42,13 +42,14 @@ export function DataProvider({ children }) {
     setError(null);
     setMessage(null);
     try {
-      await dataService.uploadFiles(df);
-      setMessage("Το αρχείο ανέβηκε με επιτυχία");
+      const response = await dataService.uploadFiles(df);
+      setMessage(response.message);
       setDataFile(null); // καθαρίζουμε μετά το επιτυχές upload
       return true;
     } catch (error) {
       setError(error);
-      setMessage("Αποτυχία μεταφόρτωσης αρχείου.");
+      setMessage(error.message);
+      setDataFile(null); //καθάρισμα μετά από ανεπιτυχές upload
       return false;
     } finally {
       setLoading(false);

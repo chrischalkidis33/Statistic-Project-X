@@ -46,17 +46,21 @@ export async function uploadFiles(file) {
       }
     }
 
-    if (!response.ok) {
-      throw new Error(`Το upload απέτυχε με status: ${response.status}`);
-    }
-
     //Ασφαλής ανάγνωση της απάντησης
     const contentType = response.headers.get("content-type");
-    if (contentType && contentType.includes("application/json")) {
-      return await response.json();
+    const data = contentType?.includes("application/json")
+      ? await response.json()
+      : await response.text();
+
+    if (!response.ok) {
+      const message =
+        typeof data === "object"
+          ? data.message
+          : data || `Το upload απέτυχε με κωδικό: ${response.status}`;
+      throw new Error(message);
     }
-    //επιστροφή απάντησης στο front end
-    return await response.text();
+    //Επιστροφή αποτελεσμάτων μετά από επιτυχές request
+    return data;
   } catch (error) {
     console.error("Error uploading file", error);
     throw error; //προωθε'ι το σφάλμα στο component για να το διαχειριστεί στο UI

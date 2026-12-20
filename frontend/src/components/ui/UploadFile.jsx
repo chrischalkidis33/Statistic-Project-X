@@ -72,7 +72,6 @@ export default function UploadFile({ isOpen, onClose }) {
               <>
                 <span>File name: {dataFile.name}</span>
                 <span>Size: {(dataFile.size / 1024).toFixed(2)}KB</span>
-                <span>Type: {dataFile.type}</span>
               </>
             ) : (
               "Ανέβασε ένα αρχείο για να ενημερωθούν τα στατιστικά του dashboard."
@@ -97,14 +96,11 @@ export default function UploadFile({ isOpen, onClose }) {
                 dataFile.name
               ) : (
                 <>
-                  <span>Σύρε το αρχείο εδώ ή </span>
-                  <span className="upload__link">
-                    διάλεξε από τον υπολογιστή
-                  </span>
+                  <span>Επέλεξε ένα αρχείο xlsx από τον υπολογιστή</span>
                 </>
               )}
             </span>
-            <span className="upload__hint">.xlsx, .xls ή .csv · έως 10 MB</span>
+            <span className="upload__hint">.xlsx ή .csv έως 10 MB</span>
           </label>
         </div>
 
