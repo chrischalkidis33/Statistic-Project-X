@@ -9,11 +9,11 @@ export default function MainContainer() {
     <main className="main">
       <Header />
       <KpiCards />
+      <TopSales />
       <section className="main__charts">
         <LineChart />
         <BarChart />
       </section>
-      <TopSales />
     </main>
   );
 }

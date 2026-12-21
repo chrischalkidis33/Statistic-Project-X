@@ -109,4 +109,58 @@ async function avgRevenueOrders(user) {
   }
 }
 
-export { totalRevenue, avgRevenueOrders, bestClient, totalOrders };
+async function bestProductsCategories(user) {
+  try {
+    const result = await pool.query(
+      `
+      SELECT 
+        COALESCE(NULLIF(TRIM(row_data ->> 'Κατηγορία 01'), ''), 'Χωρίς Κατηγορία 01') AS category_one,
+        COALESCE(NULLIF(TRIM(row_data ->> 'Κατηγορία 02'), ''), 'Χωρίς Κατηγορία 02') AS category_two,
+        COALESCE(NULLIF(TRIM(row_data ->> 'Κατηγορία 03'), ''), 'Χωρίς Κατηγορία 03') AS category_three,
+        SUM(
+          COALESCE(
+            NULLIF(
+              REPLACE(
+                TRIM(row_data ->> 'Αξία πώλησης'),
+                ',',
+                '.'
+              ),
+              ''
+            )::NUMERIC,
+            0
+          )
+        ) AS total_revenue,
+
+        COUNT(*) AS total_records
+      FROM dynamic_erp_records
+      WHERE user_id = $1 AND
+      (
+      NULLIF(TRIM(row_data ->> 'Κωδικός'), '') IS NOT NULL 
+      OR
+      NULLIF(TRIM(row_data ->> 'Κωδικός Προϊόντος'), '') IS NOT NULL
+    ) 
+      AND COALESCE(
+      TRIM(row_data ->> 'Επωνυμία'), ''
+      ) NOT LIKE '%Σύνολο%'
+
+      GROUP BY 1, 2, 3
+      ORDER BY total_revenue DESC
+      LIMIT 10
+      `,
+      [user.userId],
+    );
+
+    return result.rows;
+  } catch (error) {
+    console.error("Σφάλμα στη συνάρτηση bestProducts:", error);
+    throw error; // Προωθούμε το σφάλμα ώστε να το πιάσει το try/catch του DataService
+  }
+}
+
+export {
+  totalRevenue,
+  avgRevenueOrders,
+  bestClient,
+  totalOrders,
+  bestProductsCategories,
+};

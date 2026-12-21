@@ -7,6 +7,7 @@ import {
   avgRevenueOrders,
   bestClient,
   totalOrders,
+  bestProductsCategories,
 } from "../utils/dataCalculation.js";
 
 /**
@@ -207,18 +208,22 @@ async function getData(user) {
     topClient: null,
     avgPricePerOrder: 0,
     numOfOrders: 0,
+    topProductsCategories: null,
   };
   try {
-    const [revenue, clients, avgRevenue, orders] = await Promise.all([
-      totalRevenue(user),
-      bestClient(user),
-      avgRevenueOrders(user),
-      totalOrders(user),
-    ]);
+    const [revenue, clients, avgRevenue, orders, productsCat] =
+      await Promise.all([
+        totalRevenue(user),
+        bestClient(user),
+        avgRevenueOrders(user),
+        totalOrders(user),
+        bestProductsCategories(user),
+      ]);
     result.totalRev = revenue;
     result.topClient = clients;
     result.avgPricePerOrder = avgRevenue;
     result.numOfOrders = orders;
+    result.topProductsCategories = productsCat;
 
     //επιστροφή αποτελέσματος
     return result;
