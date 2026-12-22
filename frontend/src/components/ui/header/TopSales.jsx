@@ -1,43 +1,35 @@
 import "./styles/TopSales.css";
+import { useDataFetch } from "../../../features/data/hook/useDataFetch";
 
-const PRODUCTS = [
-  {
-    name: "Extra virgin olive oil 5L",
-    category: "Pantry",
-    units: 1124,
-    revenue: "€84.3K",
-    share: 16.0,
-  },
-  {
-    name: "Thyme honey 450g",
-    category: "Pantry",
-    units: 986,
-    revenue: "€71.6K",
-    share: 13.6,
-  },
-  {
-    name: "Feta PDO 400g",
-    category: "Dairy",
-    units: 1310,
-    revenue: "€63.2K",
-    share: 12.0,
-  },
-  {
-    name: "Halkidiki olives 1kg",
-    category: "Pantry",
-    units: 702,
-    revenue: "€52.8K",
-    share: 10.0,
-  },
-  {
-    name: "Mountain tea mix",
-    category: "Herbs",
-    units: 589,
-    revenue: "€44.1K",
-    share: 8.4,
-  },
-];
+const {result, loading, error} = useDataFetch();
 
+if(loading){
+return (
+      <section className="kpis">
+        <p>Φόρτωση KPIs...</p>
+      </section>
+    );
+}
+
+if(error){
+return (
+      <section className="kpis">
+        <p>Σφάλμα κατά την ανάκτηση των δεδομένων</p>
+      </section>
+    );
+}
+
+if(!result){
+  return (
+      <section className="kpis">
+        <p>
+          Δεν υπάρχουν ακόμα δεδομένα. Πάτα το κουμπί για υπολογισμό των KPIs.
+        </p>
+      </section>
+    );
+}
+
+const topCategories = result.topProductsCategories || [];
 export default function TopSales() {
   return (
     <article className="card topsales">
