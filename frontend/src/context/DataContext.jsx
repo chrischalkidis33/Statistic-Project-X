@@ -17,6 +17,17 @@ export function DataProvider({ children }) {
   const [message, setMessage] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [selectedMonth, setSelectedMonth] = useState("-");
+
+  //μέθοδος για την αποθήκευση του επιλεγμένου μήνα
+  const selectMonth = useCallback((month) => {
+    setSelectedMonth(month);
+  }, []);
+
+  //επιστροφή του επιλεγμένου μήνα
+  const getSelectedMonth = useCallback(() => {
+    return selectedMonth;
+  });
 
   //μέθοδος για την επιλογή του αρχείου. Αυτή η μέθοδος επιστρέφεται
   //στο component για να ορίσει το αρχείο που ανέβει στην βάση
@@ -63,7 +74,9 @@ export function DataProvider({ children }) {
     setError(null);
     try {
       setLoading(true);
-      const res = await dataService.getStatisticData();
+      //παιρνουμε την τελευταία τιμή του month και την στέλνουμε στο backend
+      const month = getSelectedMonth();
+      const res = await dataService.getStatisticData(month);
       if (!res) {
         throw new Error("Αποτυχία φόρτωσης KPIs");
       }
@@ -100,6 +113,8 @@ export function DataProvider({ children }) {
       isLoading,
       message,
       getData,
+      selectMonth,
+      getSelectedMonth,
     }),
     [
       dataFile,
@@ -111,6 +126,8 @@ export function DataProvider({ children }) {
       isLoading,
       message,
       getData,
+      selectMonth,
+      getSelectedMonth,
     ],
   );
 

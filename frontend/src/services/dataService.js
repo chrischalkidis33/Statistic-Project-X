@@ -67,21 +67,27 @@ export async function uploadFiles(file) {
   }
 }
 
-async function getKPIData(token) {
-  return await fetch(`${API_URL}/results`, {
+async function getKPIData(token, month) {
+  const url = new URL(`${API_URL}/results`);
+  if (month && month !== "all" && month !== "-" && month !== "") {
+    url.searchParams.set("month", month);
+  }
+  const res = await fetch(url.toString(), {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
   });
+
+  return res;
 }
 
-export async function getStatisticData() {
+export async function getStatisticData(month) {
   try {
     let token = await getAccessToken(); //παίρνουμε το token που είναι ενεργό
     if (!token) {
       throw new Error("Δεν βρέθηκε νέο Token. Παρακαλώ συνδεθείτε");
     }
 
-    let response = await getKPIData(token);
+    let response = await getKPIData(token, month);
     if (response.status === 401) {
       try {
         const newToken = await refresh();

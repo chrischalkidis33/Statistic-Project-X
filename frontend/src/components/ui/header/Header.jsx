@@ -4,9 +4,23 @@ import { useDataFetch } from "../../../features/data/hook/useDataFetch";
 import "./styles/Header.css";
 
 const TABS = ["Monthly", "Quarterly", "Yearly"];
+const MONTHS = [
+  "Ιανουάριος",
+  "Φεβρουάριος",
+  "Μάρτιος",
+  "Απρίλιος",
+  "Μάιος",
+  "Ιούνιος",
+  "Ιούλιος",
+  "Αύγουστος",
+  "Σεπτέμβριος",
+  "Οκτώβριος",
+  "Νοέμβριος",
+  "Δεκέμβριος",
+];
 
 export default function Header() {
-  const { getData } = useDataFetch();
+  const { getData, getSelectedMonth, selectMonth } = useDataFetch();
   const [tab, setTab] = useState("Monthly");
   const [region, setRegion] = useState("all");
 
@@ -16,6 +30,10 @@ export default function Header() {
     } catch (error) {
       console.log("Αποτυχία εξαγωγής αποτελεσμάτων.");
     }
+  };
+
+  const handleMonthSelected = (month) => {
+    selectMonth(month);
   };
 
   return (
@@ -31,6 +49,17 @@ export default function Header() {
             <Calendar size={15} />
             <span>Jan 1 – Oct 31, 2026</span>
           </button>
+          <label className="header__pill header__select">
+            <select
+              value={getSelectedMonth()}
+              onChange={(e) => handleMonthSelected(e.target.value)}
+            >
+              <option value="all">All</option>
+              {MONTHS.map((month) => (
+                <option value={month}>{month}</option>
+              ))}
+            </select>
+          </label>
 
           <label className="header__pill header__select">
             <select value={region} onChange={(e) => setRegion(e.target.value)}>
