@@ -99,7 +99,7 @@ export async function getStatisticData(month) {
         }
 
         //κάλεσμα ξανά της μεθόδου για request στο backend
-        response = await getKPIData(token);
+        response = await getKPIData(token, month);
       } catch (error) {
         throw new Error("Οι συνεδρία έχει λήξη. Παρακαλώ συνδεθείτε ξανά");
         //εδώ πρέπει να κάνει ανακατεύθυνση στο login page
