@@ -5,7 +5,7 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 //μέθοδος όπου εμφανίζουμε τον συνολικό τζίρο
-async function totalRevenue(user) {
+async function totalRevenue(user, month) {
   try {
     const result = await pool.query(
       `
@@ -28,8 +28,9 @@ async function totalRevenue(user) {
       NULLIF(TRIM(row_data ->> 'Κωδικός'), '') IS NOT NULL OR
       NULLIF(TRIM(row_data ->> 'Κωδικός Προϊόντος'), '') IS NOT NULL
     ) AND COALESCE(TRIM(row_data ->> 'Επωνυμία'), '') NOT LIKE '%Σύνολο%'
+     AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας) = $2)
       `,
-      [user.userId],
+      [user.userId, month],
     );
 
     return Number(result.rows[0].total_revenue);
@@ -39,7 +40,7 @@ async function totalRevenue(user) {
   }
 }
 //μέθοδος για την εμφάνιση των κορυφαίων πελατών
-async function bestClient(user) {
+async function bestClient(user, month) {
   try {
     const result = await pool.query(
       `
@@ -59,13 +60,14 @@ async function bestClient(user) {
       NULLIF(TRIM(row_data ->> 'Κωδικός'), '') IS NOT NULL OR
       NULLIF(TRIM(row_data ->> 'Κωδικός Προϊόντος'), '') IS NOT NULL
     ) AND COALESCE(TRIM(row_data ->> 'Επωνυμία'), '') NOT LIKE '%Σύνολο%'
+     AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας) = $2)
       GROUP BY 
         row_data ->> 'Κωδικός',
         row_data ->> 'Επωνυμία'
       ORDER BY total_revenue DESC
       LIMIT 1
       `,
-      [user.userId],
+      [user.userId, month],
     );
 
     return result.rows;
@@ -75,7 +77,7 @@ async function bestClient(user) {
   }
 }
 
-async function totalOrders(user) {
+async function totalOrders(user, month) {
   try {
     const result = await pool.query(
       `
@@ -86,8 +88,9 @@ async function totalOrders(user) {
       NULLIF(TRIM(row_data ->> 'Κωδικός'), '') IS NOT NULL OR
       NULLIF(TRIM(row_data ->> 'Κωδικός Προϊόντος'), '') IS NOT NULL
     ) AND COALESCE(TRIM(row_data ->> 'Επωνυμία'), '') NOT LIKE '%Σύνολο%'
+     AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας) = $2)
       `,
-      [user.userId],
+      [user.userId, month],
     );
     return Number(result.rows[0].total_orders);
   } catch (error) {
@@ -96,11 +99,11 @@ async function totalOrders(user) {
   }
 }
 
-async function avgRevenueOrders(user) {
+async function avgRevenueOrders(user, month) {
   try {
-    const totRevenue = await totalRevenue(user);
+    const totRevenue = await totalRevenue(user, month);
     //Συνολικές παραγγελίες για έναν χρήστη
-    const numOfOrders = await totalOrders(user);
+    const numOfOrders = await totalOrders(user, month);
     const result = totRevenue / numOfOrders;
     return result;
   } catch (error) {
@@ -109,7 +112,7 @@ async function avgRevenueOrders(user) {
   }
 }
 
-async function bestProductsCategories(user) {
+async function bestProductsCategories(user, month) {
   try {
     const result = await pool.query(
       `
@@ -142,12 +145,12 @@ async function bestProductsCategories(user) {
       AND COALESCE(
       TRIM(row_data ->> 'Επωνυμία'), ''
       ) NOT LIKE '%Σύνολο%'
-
+      AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας) = $2)
       GROUP BY 1, 2, 3
       ORDER BY total_revenue DESC
       LIMIT 10
       `,
-      [user.userId],
+      [user.userId, month],
     );
 
     return result.rows;

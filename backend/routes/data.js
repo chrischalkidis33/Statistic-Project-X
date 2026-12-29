@@ -94,9 +94,15 @@ dataRouter.post(
   },
 );
 
+//ορισμός του get endpoint για τα αιτήματα αποστολής αποτελεσμάτων από την βάση
+/**
+ * GET /api/results
+ * Δέχεται έναν επιλεγμένο μήνα και επιστρέφει τα αποτελέσματα ανάλογα με αυτόν
+ */
+
 dataRouter.get("/api/results", auth, async (req, res) => {
   try {
-    const result = await getData(req.user);
+    const result = await getData(req.user, req.query.month);
     if (result) {
       console.log("Τα δεδομένα έχουν υπολογιστεί με επιτυχία");
     }
