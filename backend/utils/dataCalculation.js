@@ -28,7 +28,7 @@ async function totalRevenue(user, month) {
       NULLIF(TRIM(row_data ->> 'Κωδικός'), '') IS NOT NULL OR
       NULLIF(TRIM(row_data ->> 'Κωδικός Προϊόντος'), '') IS NOT NULL
     ) AND COALESCE(TRIM(row_data ->> 'Επωνυμία'), '') NOT LIKE '%Σύνολο%'
-     AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας) = $2)
+     AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας') = $2)
       `,
       [user.userId, month],
     );
@@ -60,7 +60,7 @@ async function bestClient(user, month) {
       NULLIF(TRIM(row_data ->> 'Κωδικός'), '') IS NOT NULL OR
       NULLIF(TRIM(row_data ->> 'Κωδικός Προϊόντος'), '') IS NOT NULL
     ) AND COALESCE(TRIM(row_data ->> 'Επωνυμία'), '') NOT LIKE '%Σύνολο%'
-     AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας) = $2)
+     AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας') = $2)
       GROUP BY 
         row_data ->> 'Κωδικός',
         row_data ->> 'Επωνυμία'
@@ -88,7 +88,7 @@ async function totalOrders(user, month) {
       NULLIF(TRIM(row_data ->> 'Κωδικός'), '') IS NOT NULL OR
       NULLIF(TRIM(row_data ->> 'Κωδικός Προϊόντος'), '') IS NOT NULL
     ) AND COALESCE(TRIM(row_data ->> 'Επωνυμία'), '') NOT LIKE '%Σύνολο%'
-     AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας) = $2)
+     AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας') = $2)
       `,
       [user.userId, month],
     );
@@ -145,7 +145,7 @@ async function bestProductsCategories(user, month) {
       AND COALESCE(
       TRIM(row_data ->> 'Επωνυμία'), ''
       ) NOT LIKE '%Σύνολο%'
-      AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας) = $2)
+      AND ($2::text IS NULL OR TRIM(row_data ->> 'Μήνας') = $2)
       GROUP BY 1, 2, 3
       ORDER BY total_revenue DESC
       LIMIT 10
