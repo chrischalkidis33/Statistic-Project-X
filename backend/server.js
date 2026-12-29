@@ -2,33 +2,40 @@ import "./config/env.js";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+
 import { router } from "./routes/auth.js";
 import { dataRouter } from "./routes/data.js";
 import { auth } from "./middleware/authMiddleware.js";
 import { globalErrorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
+
+const allowedOrigins = ["http://localhost:5173", "http://192.168.68.53:8080"];
+
 const corsSetup = {
-  origin: "http://localhost:5173",
+  origin: allowedOrigins,
   methods: ["GET", "POST", "DELETE", "PUT"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
 };
+
 app.use(cors(corsSetup));
 app.use(express.json());
 app.use(cookieParser());
+
+// Routes
 app.use(router);
-app.use(dataRouter); //καινούριο για το upload files endpoint
-app.use(globalErrorHandler); //χρήση του globalErrorHandler για τα σφάλματα
+app.use(dataRouter);
 
 app.get("/api/me", auth, (req, res) => {
-  res.json({ userId: req.user.userId }); //πρέπει να δω λίγο τα πεδία που πρέπει να βάλω εάν είναι σωστά
+  res.json({ userId: req.user.userId });
 });
-app.use((err, req, res, next) => {
-  console.log(err);
-  res.status(500).json({ error: "Σφάλμα server" });
-});
+
+// Error handling - πάντα μετά τα routes
+app.use(globalErrorHandler);
+
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server runing on port ${PORT}`);
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
 });
