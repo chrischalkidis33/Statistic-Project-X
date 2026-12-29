@@ -11,5 +11,5 @@ frontend/node_modules/
 # build output
 frontend/dist/
 
-#backend uploads
+# backend uploads
 backend/uploads/
