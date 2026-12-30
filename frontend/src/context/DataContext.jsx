@@ -17,7 +17,7 @@ export function DataProvider({ children }) {
   const [message, setMessage] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
-  const [selectedMonth, setSelectedMonth] = useState("-");
+  const [selectedMonth, setSelectedMonth] = useState("all");
 
   //μέθοδος για την αποθήκευση του επιλεγμένου μήνα
   const selectMonth = useCallback((month) => {
@@ -27,7 +27,7 @@ export function DataProvider({ children }) {
   //επιστροφή του επιλεγμένου μήνα
   const getSelectedMonth = useCallback(() => {
     return selectedMonth;
-  });
+  }, []);
 
   //μέθοδος για την επιλογή του αρχείου. Αυτή η μέθοδος επιστρέφεται
   //στο component για να ορίσει το αρχείο που ανέβει στην βάση

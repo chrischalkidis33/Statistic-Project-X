@@ -55,9 +55,13 @@ export default function Header() {
               value={getSelectedMonth()}
               onChange={(e) => handleMonthSelected(e.target.value)}
             >
-              <option value="all">All</option>
+              <option key="all" value="all">
+                All
+              </option>
               {MONTHS.map((month) => (
-                <option value={month}>{month}</option>
+                <option key={month} value={month}>
+                  {month}
+                </option>
               ))}
             </select>
           </label>
