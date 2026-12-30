@@ -2,7 +2,7 @@ import { useDataFetch } from "../../../features/data/hook/useDataFetch";
 import "./styles/KpiCards.css";
 
 export default function KpiCards() {
-  const { result, loading, error } = useDataFetch();
+  const { result, isLoading, error } = useDataFetch();
   // console.log("=== KpiCards render ===");
   // console.log("loading:", loading);
   console.log("result:", result);
@@ -13,7 +13,7 @@ export default function KpiCards() {
   //αν φορτώνει ακόμα τα δεδομένα
 
   //Εάν η σελίδα φορτώνει ακόμα τότε βγάζει αντίστοιχο μύνημα
-  if (loading) {
+  if (isLoading) {
     return (
       <section className="kpis">
         <p>Φόρτωση KPIs...</p>

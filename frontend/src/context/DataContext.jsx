@@ -4,6 +4,7 @@ import {
   useEffect,
   useCallback,
   useMemo,
+  useRef,
 } from "react";
 import * as dataService from "../services/dataService";
 import { useAuth } from "../features/auth/hook/useAuth";
@@ -62,15 +63,15 @@ export function DataProvider({ children }) {
     }
   }, []);
 
+  const hasInitialLoaded = useRef(false);
   const getData = useCallback(
     async (monthOverride) => {
+      const monthToFetch = monthOverride ?? selectedMonth;
       setResult(null);
-      setLoading(false);
+      setLoading(true);
       setMessage(null);
       setError(null);
       try {
-        setLoading(true);
-        const monthToFetch = monthOverride ?? selectedMonth;
         const res = await dataService.getStatisticData(monthToFetch);
         if (!res) {
           throw new Error("Αποτυχία φόρτωσης KPIs");
@@ -90,12 +91,12 @@ export function DataProvider({ children }) {
   );
 
   //μέθοδος για το γέμισμα δεδομένων κατά το Mount του Context
+  //Φόρτωμα ΜΟΝΟ μία φορά όταν ολοκληρωθεί το auth
   useEffect(() => {
-    (async () => {
-      if (!loading && isAuth) {
-        await getData();
-      }
-    })();
+    if (!isLoading && isAuth && !hasInitialLoaded.current) {
+      hasInitialLoaded.current = true;
+      getData("all");
+    }
   }, [loading, isAuth, getData]); // περνάω την αναφορά της συνάρτησης στα dependancies
 
   // Ίδιο object αν δεν άλλαξε τίποτα → λιγότερα περιττά re-renders

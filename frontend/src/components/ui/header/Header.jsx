@@ -24,9 +24,9 @@ export default function Header() {
   const [tab, setTab] = useState("Monthly");
   const [region, setRegion] = useState("all");
 
-  const getKpiData = async (month) => {
+  const getKpiData = async () => {
     try {
-      await getData(month);
+      await getData(selectedMonth);
     } catch (error) {
       console.log("Αποτυχία εξαγωγής αποτελεσμάτων.");
     }
@@ -91,10 +91,7 @@ export default function Header() {
           ))}
         </div>
         <div className="header_button">
-          <button
-            className="header__tab"
-            onClick={() => getKpiData(selectedMonth)}
-          >
+          <button className="header__tab" onClick={() => getKpiData()}>
             Result
           </button>
         </div>
