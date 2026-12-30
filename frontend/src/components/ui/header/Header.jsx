@@ -34,6 +34,7 @@ export default function Header() {
 
   const handleMonthSelected = (month) => {
     selectMonth(month);
+    console.log("Selected Month: " + month);
   };
 
   return (
