@@ -97,7 +97,7 @@ export function DataProvider({ children }) {
       hasInitialLoaded.current = true;
       getData("all");
     }
-  }, [loading, isAuth, getData]); // περνάω την αναφορά της συνάρτησης στα dependancies
+  }, [isLoading, isAuth, getData]); // περνάω την αναφορά της συνάρτησης στα dependancies
 
   // Ίδιο object αν δεν άλλαξε τίποτα → λιγότερα περιττά re-renders
   const value = useMemo(
