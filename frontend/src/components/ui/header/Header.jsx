@@ -20,13 +20,13 @@ const MONTHS = [
 ];
 
 export default function Header() {
-  const { getData, getSelectedMonth, selectMonth } = useDataFetch();
+  const { getData, selectedMonth, selectMonth } = useDataFetch();
   const [tab, setTab] = useState("Monthly");
   const [region, setRegion] = useState("all");
 
-  const getKpiData = async () => {
+  const getKpiData = async (month) => {
     try {
-      await getData();
+      await getData(month);
     } catch (error) {
       console.log("Αποτυχία εξαγωγής αποτελεσμάτων.");
     }
@@ -52,7 +52,7 @@ export default function Header() {
           </button>
           <label className="header__pill header__select">
             <select
-              value={getSelectedMonth()}
+              value={selectedMonth}
               onChange={(e) => handleMonthSelected(e.target.value)}
             >
               <option key="all" value="all">
@@ -91,7 +91,10 @@ export default function Header() {
           ))}
         </div>
         <div className="header_button">
-          <button className="header__tab" onClick={() => getKpiData()}>
+          <button
+            className="header__tab"
+            onClick={() => getKpiData(selectedMonth)}
+          >
             Result
           </button>
         </div>

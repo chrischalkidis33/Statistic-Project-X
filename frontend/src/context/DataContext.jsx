@@ -24,11 +24,6 @@ export function DataProvider({ children }) {
     setSelectedMonth(month);
   }, []);
 
-  //επιστροφή του επιλεγμένου μήνα
-  const getSelectedMonth = useCallback(() => {
-    return selectedMonth;
-  }, []);
-
   //μέθοδος για την επιλογή του αρχείου. Αυτή η μέθοδος επιστρέφεται
   //στο component για να ορίσει το αρχείο που ανέβει στην βάση
   const selectFile = useCallback((file) => {
@@ -67,30 +62,32 @@ export function DataProvider({ children }) {
     }
   }, []);
 
-  const getData = useCallback(async () => {
-    setResult(null);
-    setLoading(false);
-    setMessage(null);
-    setError(null);
-    try {
-      setLoading(true);
-      //παιρνουμε την τελευταία τιμή του month και την στέλνουμε στο backend
-      const month = getSelectedMonth();
-      const res = await dataService.getStatisticData(month);
-      if (!res) {
-        throw new Error("Αποτυχία φόρτωσης KPIs");
-      }
-      setResult(res.kpis);
-      setMessage("Επιτυχία ανάκτησης δεδομένων.");
-      // console.log("upload response ", res, Array.isArray(res));
-    } catch (error) {
-      setError(error);
-      setMessage("Αποτυχία ανάκτησης δεδομένων.");
+  const getData = useCallback(
+    async (monthOverride) => {
       setResult(null);
-    } finally {
       setLoading(false);
-    }
-  }, []);
+      setMessage(null);
+      setError(null);
+      try {
+        setLoading(true);
+        const monthToFetch = monthOverride ?? selectedMonth;
+        const res = await dataService.getStatisticData(monthToFetch);
+        if (!res) {
+          throw new Error("Αποτυχία φόρτωσης KPIs");
+        }
+        setResult(res.kpis);
+        setMessage("Επιτυχία ανάκτησης δεδομένων.");
+        // console.log("upload response ", res, Array.isArray(res));
+      } catch (error) {
+        setError(error);
+        setMessage("Αποτυχία ανάκτησης δεδομένων.");
+        setResult(null);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [selectedMonth],
+  );
 
   //μέθοδος για το γέμισμα δεδομένων κατά το Mount του Context
   useEffect(() => {
@@ -114,7 +111,7 @@ export function DataProvider({ children }) {
       message,
       getData,
       selectMonth,
-      getSelectedMonth,
+      selectedMonth,
     }),
     [
       dataFile,
@@ -127,7 +124,7 @@ export function DataProvider({ children }) {
       message,
       getData,
       selectMonth,
-      getSelectedMonth,
+      selectedMonth,
     ],
   );
 
