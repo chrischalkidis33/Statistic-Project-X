@@ -225,7 +225,7 @@ async function getData(user, month) {
     topProductsCategories: null,
   };
   try {
-    const rawMonth = month === typeof "string" ? month.trim() : "";
+    const rawMonth = typeof month === "string" ? month.trim() : "";
     const monthFilter =
       !rawMonth || rawMonth.toLowerCase() === "all" || rawMonth === "-"
         ? null
