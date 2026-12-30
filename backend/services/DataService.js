@@ -225,12 +225,16 @@ async function getData(user, month) {
     topProductsCategories: null,
   };
   try {
-    const rawMonth = month === "string" ? month.trim() : "";
+    const rawMonth = month === typeof "string" ? month.trim() : "";
     const monthFilter =
-      !rawMonth || rawMonth === "all" || rawMonth === "-" ? null : rawMonth;
+      !rawMonth || rawMonth.toLowerCase() === "all" || rawMonth === "-"
+        ? null
+        : rawMonth;
 
     if (monthFilter && !VALID_MONTH.has(monthFilter)) {
-      return res.status(400).json({ error: "Μη έγκυρος μήνας." });
+      const error = new Error("Μη έγκυρος μήνας");
+      error.statusCode = 400;
+      throw error;
     }
     const [revenue, clients, avgRevenue, orders, productsCat] =
       await Promise.all([
