@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { Navigate } from "react-router-dom";
 import { useAuth } from "./hook/useAuth";
 import SignInForm from "./components/SignInForm";
 import SignUpForm from "./components/SignUpForm";
-import Dashboard from "../dashboard/Dashboard";
 
 import "./AuthPage.css";
 
@@ -11,7 +11,7 @@ export default function AuthPage() {
   const [mode, setMode] = useState("signin"); // 'signin' | 'signup'
 
   return isAuth ? (
-    <Dashboard />
+    <Navigate to="/dashboard" replace />
   ) : (
     <main className="auth">
       {/* Brand panel: εμφανίζεται από 900px και πάνω */}

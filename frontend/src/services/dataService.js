@@ -68,7 +68,6 @@ export async function uploadFiles(file) {
 }
 
 async function getKPIData(token, month) {
-  console.log("Selected Month: " + month);
   const url = new URL(`${API_URL}/results`);
   if (month && month !== "all" && month !== "-" && month !== "") {
     url.searchParams.set("month", month);
