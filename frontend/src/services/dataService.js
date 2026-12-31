@@ -81,14 +81,14 @@ async function getKPIData(token, selectedDate) {
   return res;
 }
 
-export async function getStatisticData(month) {
+export async function getStatisticData(selectedDate) {
   try {
     let token = await getAccessToken(); //παίρνουμε το token που είναι ενεργό
     if (!token) {
       throw new Error("Δεν βρέθηκε νέο Token. Παρακαλώ συνδεθείτε");
     }
 
-    let response = await getKPIData(token, month);
+    let response = await getKPIData(token, selectedDate);
     if (response.status === 401) {
       try {
         const newToken = await refresh();
@@ -100,7 +100,7 @@ export async function getStatisticData(month) {
         }
 
         //κάλεσμα ξανά της μεθόδου για request στο backend
-        response = await getKPIData(token, month);
+        response = await getKPIData(token, selectedDate);
       } catch (error) {
         throw new Error("Οι συνεδρία έχει λήξη. Παρακαλώ συνδεθείτε ξανά");
         //εδώ πρέπει να κάνει ανακατεύθυνση στο login page
