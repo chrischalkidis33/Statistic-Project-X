@@ -46,10 +46,6 @@ export default function Header() {
 
       <div className="header__bar">
         <div className="header__filters">
-          <button className="header__pill">
-            <Calendar size={15} />
-            <span>Jan 1 – Oct 31, 2026</span>
-          </button>
           <label className="header__pill header__select">
             <select
               value={selectedMonth}
@@ -67,29 +63,10 @@ export default function Header() {
           </label>
 
           <label className="header__pill header__select">
-            <select value={region} onChange={(e) => setRegion(e.target.value)}>
-              <option value="all">All regions</option>
-              <option value="attica">Attica</option>
-              <option value="cm">Central Macedonia</option>
-              <option value="crete">Crete</option>
-            </select>
-            <ChevronDown size={15} />
+            {/* Εδώ θα μπει η χρονιά των αποτελεσμάτων πχ 2024, 2025, 2026 κλπ */}
           </label>
         </div>
 
-        <div className="header__tabs" role="tablist">
-          {TABS.map((t) => (
-            <button
-              key={t}
-              role="tab"
-              aria-selected={tab === t}
-              className={`header__tab ${tab === t ? "is-active" : ""}`}
-              onClick={() => setTab(t)}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
         <div className="header_button">
           <button className="header__tab" onClick={() => getKpiData()}>
             Result
