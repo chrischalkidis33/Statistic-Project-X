@@ -1,40 +1,30 @@
-import { useState } from "react";
-import { Calendar, ChevronDown, FileSpreadsheet } from "lucide-react";
+import { FileSpreadsheet } from "lucide-react";
 import { useDataFetch } from "../../../features/data/hook/useDataFetch";
 import "./styles/Header.css";
 
-const TABS = ["Monthly", "Quarterly", "Yearly"];
-const MONTHS = [
-  "Ιανουάριος",
-  "Φεβρουάριος",
-  "Μάρτιος",
-  "Απρίλιος",
-  "Μάιος",
-  "Ιούνιος",
-  "Ιούλιος",
-  "Αύγουστος",
-  "Σεπτέμβριος",
-  "Οκτώβριος",
-  "Νοέμβριος",
-  "Δεκέμβριος",
-];
-
 export default function Header() {
-  const { getData, selectedMonth, selectMonth } = useDataFetch();
-  const [tab, setTab] = useState("Monthly");
-  const [region, setRegion] = useState("all");
+  const { getData, startingDate, endingDate, setStartingDate, setEndingDate } =
+    useDataFetch();
 
   const getKpiData = async () => {
     try {
-      await getData(selectedMonth);
+      await getData({
+        from: startingDate,
+        to: endingDate,
+      });
     } catch (error) {
       console.log("Αποτυχία εξαγωγής αποτελεσμάτων.");
     }
   };
 
-  const handleMonthSelected = (month) => {
-    selectMonth(month);
-    console.log("Selected Month: " + month);
+  const handleSelectedDay = (e) => {
+    const newStartingDate = e.target.value;
+    setStartingDate(newStartingDate);
+
+    //Αν η τελική ημερομηνία είναι μικρότερη από την αρχική, την προσαρμόζουμε ανάλογα
+    if (endingDate && endingDate < newStartingDate) {
+      setEndingDate(newStartingDate);
+    }
   };
 
   return (
@@ -46,25 +36,26 @@ export default function Header() {
 
       <div className="header__bar">
         <div className="header__filters">
-          <label className="header__pill header__select">
-            <select
-              value={selectedMonth}
-              onChange={(e) => handleMonthSelected(e.target.value)}
-            >
-              <option key="all" value="all">
-                All
-              </option>
-              {MONTHS.map((month) => (
-                <option key={month} value={month}>
-                  {month}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="header__pill header__select">
-            {/* Εδώ θα μπει η χρονιά των αποτελεσμάτων πχ 2024, 2025, 2026 κλπ */}
-          </label>
+          {/* Εδώ θα μπει η επιλογή ημερομηνίας των αποτελεσμάτων*/}
+          <div className="header__pill header__select">
+            <label htmlFor="start-date">From:</label>
+            <input
+              type="date"
+              id="start-date"
+              name="start-date"
+              value={startingDate}
+              onChange={handleSelectedDay}
+            />
+            <label htmlFor="end-date">To:</label>
+            <input
+              type="date"
+              id="end-date"
+              name="end-date"
+              value={endingDate}
+              min={startingDate}
+              onChange={(e) => setEndingDate(e.target.value)}
+            />
+          </div>
         </div>
 
         <div className="header_button">

@@ -18,12 +18,10 @@ export function DataProvider({ children }) {
   const [message, setMessage] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
-  const [selectedMonth, setSelectedMonth] = useState("all");
+  const [startingDate, setStartingDate] = useState("");
+  const [endingDate, setEndingDate] = useState("");
 
-  //μέθοδος για την αποθήκευση του επιλεγμένου μήνα
-  const selectMonth = useCallback((month) => {
-    setSelectedMonth(month);
-  }, []);
+  //μέθοδος για την αποθήκευση της επιλεγμένης ημερομηνίας
 
   //μέθοδος για την επιλογή του αρχείου. Αυτή η μέθοδος επιστρέφεται
   //στο component για να ορίσει το αρχείο που ανέβει στην βάση
@@ -64,31 +62,27 @@ export function DataProvider({ children }) {
   }, []);
 
   const hasInitialLoaded = useRef(false);
-  const getData = useCallback(
-    async (monthOverride) => {
-      const monthToFetch = monthOverride ?? selectedMonth;
-      setResult(null);
-      setLoading(true);
-      setMessage(null);
-      setError(null);
-      try {
-        const res = await dataService.getStatisticData(monthToFetch);
-        if (!res) {
-          throw new Error("Αποτυχία φόρτωσης KPIs");
-        }
-        setResult(res.kpis);
-        setMessage("Επιτυχία ανάκτησης δεδομένων.");
-        // console.log("upload response ", res, Array.isArray(res));
-      } catch (error) {
-        setError(error);
-        setMessage("Αποτυχία ανάκτησης δεδομένων.");
-        setResult(null);
-      } finally {
-        setLoading(false);
+  const getData = useCallback(async (selectedDate) => {
+    setResult(null);
+    setLoading(true);
+    setMessage(null);
+    setError(null);
+    try {
+      const res = await dataService.getStatisticData(selectedDate);
+      if (!res) {
+        throw new Error("Αποτυχία φόρτωσης KPIs");
       }
-    },
-    [selectedMonth],
-  );
+      setResult(res.kpis);
+      setMessage("Επιτυχία ανάκτησης δεδομένων.");
+      // console.log("upload response ", res, Array.isArray(res));
+    } catch (error) {
+      setError(error);
+      setMessage("Αποτυχία ανάκτησης δεδομένων.");
+      setResult(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   //μέθοδος για το γέμισμα δεδομένων κατά το Mount του Context
   //Φόρτωμα ΜΟΝΟ μία φορά όταν ολοκληρωθεί το auth
@@ -111,8 +105,10 @@ export function DataProvider({ children }) {
       isLoading,
       message,
       getData,
-      selectMonth,
-      selectedMonth,
+      startingDate,
+      endingDate,
+      setStartingDate,
+      setEndingDate,
     }),
     [
       dataFile,
@@ -124,8 +120,10 @@ export function DataProvider({ children }) {
       isLoading,
       message,
       getData,
-      selectMonth,
-      selectedMonth,
+      startingDate,
+      endingDate,
+      setStartingDate,
+      setEndingDate,
     ],
   );
 

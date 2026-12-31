@@ -67,10 +67,11 @@ export async function uploadFiles(file) {
   }
 }
 
-async function getKPIData(token, month) {
+async function getKPIData(token, selectedDate) {
   const url = new URL(`${API_URL}/results`);
-  if (month && month !== "all" && month !== "-" && month !== "") {
-    url.searchParams.set("month", month);
+  if (selectedDate?.from && selectedDate?.to) {
+    url.searchParams.set("from", selectedDate.from);
+    url.searchParams.set("to", selectedDate.to);
   }
   const res = await fetch(url.toString(), {
     method: "GET",
