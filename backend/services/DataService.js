@@ -202,21 +202,7 @@ async function uploadFiles(file, user, reportType) {
   return result;
 }
 
-const VALID_MONTH = new Set([
-  "Ιανουάριος",
-  "Φεβρουάριος",
-  "Μάρτιος",
-  "Απρίλιος",
-  "Μάιος",
-  "Ιούνιος",
-  "Ιούλιος",
-  "Αύγουστος",
-  "Σεπτέμβριος",
-  "Οκτώβριος",
-  "Νοέμβριος",
-  "Δεκέμβριος",
-]);
-async function getData(user, month) {
+async function getData(user, startingDate, endingDate) {
   const result = {
     totalRev: 0,
     topClient: null,
@@ -224,25 +210,26 @@ async function getData(user, month) {
     numOfOrders: 0,
     topProductsCategories: null,
   };
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+  const formatingStartDate = formatter.format(startingDate);
+  const formatingEndDate = formatter.format(endingDate);
+  console.log("From: " + formatingStartDate + "/ To: " + formatingEndDate);
+  const selectedDate = {
+    from: formatingStartDate,
+    to: formatingEndDate,
+  };
   try {
-    const rawMonth = typeof month === "string" ? month.trim() : "";
-    const monthFilter =
-      !rawMonth || rawMonth.toLowerCase() === "all" || rawMonth === "-"
-        ? null
-        : rawMonth;
-
-    if (monthFilter && !VALID_MONTH.has(monthFilter)) {
-      const error = new Error("Μη έγκυρος μήνας");
-      error.statusCode = 400;
-      throw error;
-    }
     const [revenue, clients, avgRevenue, orders, productsCat] =
       await Promise.all([
-        totalRevenue(user, monthFilter),
-        bestClient(user, monthFilter),
-        avgRevenueOrders(user, monthFilter),
-        totalOrders(user, monthFilter),
-        bestProductsCategories(user, monthFilter),
+        totalRevenue(user, selectedDate),
+        bestClient(user, selectedDate),
+        avgRevenueOrders(user, selectedDate),
+        totalOrders(user, selectedDate),
+        bestProductsCategories(user, selectedDate),
       ]);
     result.totalRev = revenue;
     result.topClient = clients;
