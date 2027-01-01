@@ -101,11 +101,46 @@ dataRouter.post(
  */
 
 dataRouter.get("/api/results", auth, async (req, res) => {
-  console.log("From: " + req.query.from + "/ To: " + req.query.to + "data.js");
-  const startingDate = req.query.from;
-  const endingDate = req.query.to;
+  //αποθήκευση των raw τιμών που έρχονται από το frontend
+  const startingDate = req.query.from || null;
+  const endingDate = req.query.to || null;
+
+  //1. Δόθηκε μόνο η μια από τις δύο ημερομηνίες
+  if (Boolean(startingDate) !== Boolean(endingDate)) {
+    return res.status(400).json({ message: "Επέλεξε και τις δύο ημερομηνίες" });
+  }
+  let selectedDate = null; //χωρίς φίλτρο
+
+  //2. Δόθηκαν και οι δυο ημερομηνίες
+  if (startingDate) {
+    const start = new Date(startingDate);
+    const end = new Date(endingDate);
+
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      return res.status(400).json({ message: "Μη έγκυρη ημερομηνία" });
+    }
+
+    if (start > end) {
+      return res.status(400).json({
+        message: "Η αρχική ημερομηνία είναι μετά την τελική",
+      });
+    }
+
+    //Δημιουργία του formatter στην μορφή που θέλουμε εμέις για φιλτράρισμα στην βάση
+    const formatter = new Intl.DateTimeFormat("en-US", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+
+    selectedDate = {
+      from: formatter.format(start),
+      to: formatter.format(end),
+    };
+  }
+
   try {
-    const result = await getData(req.user, startingDate, endingDate);
+    const result = await getData(req.user, selectedDate);
     if (result) {
       console.log("Τα δεδομένα έχουν υπολογιστεί με επιτυχία");
     }

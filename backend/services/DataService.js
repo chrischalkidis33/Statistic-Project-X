@@ -202,31 +202,13 @@ async function uploadFiles(file, user, reportType) {
   return result;
 }
 
-async function getData(user, startingDate, endingDate) {
+async function getData(user, selectedDate) {
   const result = {
     totalRev: 0,
     topClient: null,
     avgPricePerOrder: 0,
     numOfOrders: 0,
     topProductsCategories: null,
-  };
-  const formatter = new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-  const formatingStartDate = formatter.format(startingDate);
-  const formatingEndDate = formatter.format(endingDate);
-  console.log(
-    "From: " +
-      formatingStartDate +
-      "/ To: " +
-      formatingEndDate +
-      "DataService.js",
-  );
-  const selectedDate = {
-    from: formatingStartDate,
-    to: formatingEndDate,
   };
   try {
     const [revenue, clients, avgRevenue, orders, productsCat] =
