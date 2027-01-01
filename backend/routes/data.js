@@ -101,8 +101,11 @@ dataRouter.post(
  */
 
 dataRouter.get("/api/results", auth, async (req, res) => {
+  console.log("From: " + req.query.from + "/ To: " + req.query.to);
+  const startingDate = req.query.from;
+  const endingDate = req.query.to;
   try {
-    const result = await getData(req.user, req.query.month);
+    const result = await getData(req.user, startingDate, endingDate);
     if (result) {
       console.log("Τα δεδομένα έχουν υπολογιστεί με επιτυχία");
     }
