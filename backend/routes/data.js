@@ -101,7 +101,7 @@ dataRouter.post(
  */
 
 dataRouter.get("/api/results", auth, async (req, res) => {
-  console.log("From: " + req.query.from + "/ To: " + req.query.to);
+  console.log("From: " + req.query.from + "/ To: " + req.query.to + "data.js");
   const startingDate = req.query.from;
   const endingDate = req.query.to;
   try {

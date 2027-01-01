@@ -217,7 +217,13 @@ async function getData(user, startingDate, endingDate) {
   });
   const formatingStartDate = formatter.format(startingDate);
   const formatingEndDate = formatter.format(endingDate);
-  console.log("From: " + formatingStartDate + "/ To: " + formatingEndDate);
+  console.log(
+    "From: " +
+      formatingStartDate +
+      "/ To: " +
+      formatingEndDate +
+      "DataService.js",
+  );
   const selectedDate = {
     from: formatingStartDate,
     to: formatingEndDate,
