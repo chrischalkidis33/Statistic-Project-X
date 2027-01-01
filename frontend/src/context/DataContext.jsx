@@ -87,11 +87,10 @@ export function DataProvider({ children }) {
   //μέθοδος για το γέμισμα δεδομένων κατά το Mount του Context
   //Φόρτωμα ΜΟΝΟ μία φορά όταν ολοκληρωθεί το auth
   useEffect(() => {
-    if (!isLoading && isAuth && !hasInitialLoaded.current) {
-      hasInitialLoaded.current = true;
-      getData("all");
-    }
-  }, [isLoading, isAuth, getData]); // περνάω την αναφορά της συνάρτησης στα dependancies
+    if (loading || !isAuth || !hasInitialLoaded.current) return;
+    hasInitialLoaded.current = true;
+    getData();
+  }, [loading, isAuth, getData]); // περνάω την αναφορά της συνάρτησης στα dependancies
 
   // Ίδιο object αν δεν άλλαξε τίποτα → λιγότερα περιττά re-renders
   const value = useMemo(
