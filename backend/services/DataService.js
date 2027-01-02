@@ -211,7 +211,9 @@ async function getData(user, selectedDate) {
     topProductsCategories: null,
   };
 
-  console.log("Selected Dates: " + selectedDate);
+  console.log(
+    "Selected Dates: /n from " + selectedDate.from + " to " + selectedDate.to,
+  );
   try {
     const [revenue, clients, avgRevenue, orders, productsCat] =
       await Promise.all([
